@@ -197,6 +197,15 @@ mv my-service/compose-template.yaml my-service/compose.yaml
 python3 -c "import yaml; yaml.safe_load(open('my-service/manifest.yaml'))"
 ```
 
+**Pin your images.** Every image in a service `compose.yaml` must be pinned to
+an immutable reference — a release tag (`myorg/app:1.4.2`) or a digest
+(`myorg/app@sha256:…`). A floating `:latest` tag or an untagged image makes
+installs non-reproducible and is rejected in CI. Check locally with:
+
+```bash
+python3 dream-server/extensions/library/check_image_pins.py
+```
+
 ---
 
 ## Status

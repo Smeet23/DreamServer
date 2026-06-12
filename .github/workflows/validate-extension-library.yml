@@ -1,0 +1,42 @@
+name: Validate Extension Library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dream-server/extensions/library/services/**/compose*.yaml"
+      - "dream-server/extensions/library/check_image_pins.py"
+      - "dream-server/tests/test-extension-library-pins.py"
+      - ".github/workflows/validate-extension-library.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dream-server/extensions/library/services/**/compose*.yaml"
+      - "dream-server/extensions/library/check_image_pins.py"
+      - "dream-server/tests/test-extension-library-pins.py"
+      - ".github/workflows/validate-extension-library.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  image-pins:
+    name: Extension library image pins
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dream-server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Enforce reproducible image pins
+        run: python3 extensions/library/check_image_pins.py
+
+      - name: Pin-check unit tests
+        run: python3 tests/test-extension-library-pins.py
